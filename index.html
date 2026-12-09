@@ -107,7 +107,7 @@ else{h+=`<div class="card"><h2>정상과 비교하기</h2>
 <p class="mu">DNA 주형 가닥 비교</p><div class="mono">정상 ${toDNA(NORMAL).match(/.{1,3}/g).join(" ")}</div><div class="mono"><b>우리 ${me.dna.match(/.{1,3}/g).join(" ")}</b></div>
 <p>정상 단백질: <span class="mono">${translate(NORMAL).map(x=>AA[x]).join("-")}</span></p>
 <p>우리 단백질: <span class="mono">${me.s.prot.map(x=>AA[x]).join("-")||"(없음)"}</span></p>
-<p>정상 DNA와 한 글자씩 비교하면 우리 모둥 DNA에서 염기에 어떤 일이 생겼나요? <select id="ty">${TYPES.map(t=>`<option>${t}</option>`).join("")}</select></p>
+<p>정상 mRNA와 한 글자씩 비교하면 우리 모둠 mRNA에서 염기에 어떤 일이 생겼나요? <select id="ty">${TYPES.map(t=>`<option>${t}</option>`).join("")}</select></p>
 <div class="msg" id="m3"></div><button class="p" onclick="chk3()">결과 제출</button></div>`}
 $("work").innerHTML=h}
 function chk1(){const k=stage<2?"N":"M",v=$("mr").value.trim().toUpperCase().replace(/\s/g,"");if(v===MR(k)){$("m1").innerHTML='<span class="ok">✔ 맞아요!</span>';$("nx").innerHTML=nxt()}else{$("m1").innerHTML='<span class="bad">✘ 다시 확인해 보세요. 상보 염기쌍을 한 글자씩 확인해 보세요.</span>'}}
@@ -115,7 +115,7 @@ function chk2(n){const m=MR(stage<2?"N":"M");let bad=0,stop=false;for(let i=0;i<
 if(bad){$("m2").innerHTML=`<span class="bad">✘ ${bad}곳이 달라요. 코돈표에서 다시 찾아 보세요.</span>`}else{$("m2").innerHTML='<span class="ok">✔ 번역 성공!</span>';$("nx").innerHTML=nxt()}}
 function teacherFill(){const m=MR(stage<2?"N":"M");if(stage%2===0){$("mr").value=m;chk1()}else{let stop=false;cdn(m).forEach((c,i)=>{const e=$("a"+i);if(!e||stop)return;e.value=codonAA(c);if(codonAA(c)==="*")stop=true});chk2(cdn(m).length)}}
 function chk3(){const t=$("ty").value,want=me.name.startsWith("치환")?TYPES[1]:me.name==="삽입"?TYPES[2]:TYPES[3];
-if(t!==want){$("m3").innerHTML='<span class="bad">✘ 정상 DNA와 한 글자씩 비교해 보세요. 길이가 달라졌나요?</span>';return}
+if(t!==want){$("m3").innerHTML='<span class="bad">✘ 정상 mRNA와 한 글자씩 비교해 보세요. 길이가 달라졌나요?</span>';return}
 if(me.n===0){const r0={n:0,type:t,changed:me.s.changed,len:me.s.len};results[0]=r0;saveDB(r0);$("m3").innerHTML='<span class="ok">✔ 예시 데이터가 표에 기록되었습니다.</span> <button class="p" onclick="go(2)">데이터 표 보기</button>';return}
 const r={n:me.n,type:t,changed:me.s.changed,len:me.s.len};results[me.n]=r;saveDB(r);$("m3").innerHTML='<span class="ok">✔ 데이터가 기록되었습니다.</span> <button class="p" onclick="go(2)">공동 데이터 표 보기</button>'}
 function tablev(){$("view").innerHTML=`<div class="card"><h2>모든 모둠의 데이터</h2><div class="scroll"><table><tr><th>모둠</th><th>변화 유형</th><th>바뀐 아미노산 수</th><th>단백질 길이(아미노산)</th></tr>${[TEACHER,...GROUPS].map(g=>{const r=results[g.n];return `<tr class="${me&&me.n===g.n?"me":""}"><td>${g.n===0?"선생님 예시":g.n}</td>${r?`<td>${esc(r.type)}</td><td>${r.changed}</td><td>${r.len}</td>`:'<td colspan="3" class="mu">아직 입력 전</td>'}</tr>`}).join("")}</table></div>
