@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>염기 하나의 비밀: 데이터로 찾기</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--tx:#1d2420;--mu:#5b655f;--ac:#0f7a5c;--ac2:#e8f4ef;--bd:#d9ddd8;--bad:#b3341f;--ok:#0f7a5c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151a17;--card:#1e2521;--tx:#e8ede9;--mu:#9aa6a0;--ac:#4fc9a0;--ac2:#1f3a30;--bd:#33403a;--bad:#ff8a73;--ok:#4fc9a0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151a17;--card:#1e2521;--tx:#e8ede9;--mu:#9aa6a0;--ac:#4fc9a0;--ac2:#1f3a30;--bd:#33403a;--bad:#ff8a73;--ok:#4fc9a0;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:12px 0}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.nav button{flex:1;min-width:90px;padding:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;cursor:pointer;font:inherit;font-size:.9rem}
+.nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.p{background:var(--ac);color:#fff;border:0;padding:9px 16px;border-radius:8px;cursor:pointer;font:inherit}
+button.s{background:var(--ac2);color:var(--tx);border:1px solid var(--bd);padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 9px}
+input.seq{width:100%;font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
+textarea{width:100%;min-height:64px}
+.mono{font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;word-break:break-all}
+.msg{margin:.5em 0;font-size:.95rem}.ok{color:var(--ok)}.bad{color:var(--bad)}.mu{color:var(--mu);font-size:.9rem}
+.gbtn{display:flex;gap:6px;flex-wrap:wrap}.gbtn button{padding:8px 14px}
+.codons{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.cd{border:1px solid var(--bd);border-radius:8px;padding:6px;text-align:center}.cd b{display:block;font-family:ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:center;white-space:nowrap}th{background:var(--ac2)}
+.ct{table-layout:fixed;min-width:600px}.ct .e{width:40px;font-size:.72rem;padding:2px;line-height:1.3}.ct td{white-space:normal;text-align:left;vertical-align:middle;padding:4px 6px;font-size:.92rem}.ct th{font-size:.85rem}.ct .g{display:flex;gap:6px;align-items:center;margin:2px 0}.ct .cdn{background:var(--ac2);border-radius:5px;padding:1px 4px;font-family:ui-monospace,Menlo,monospace;font-size:.92rem;line-height:1.4;padding:2px 6px}.ct .stop{color:var(--bad);font-weight:600}.ct .start{color:var(--ac);font-weight:600}details.ctd{margin:8px 0;border:1px solid var(--bd);border-radius:8px;padding:6px 10px}details.ctd summary{cursor:pointer;font-weight:600}
+tr.me td{font-weight:700}
+.bars{display:grid;gap:6px;margin:8px 0}.row{display:grid;grid-template-columns:72px 1fr 40px;gap:8px;align-items:center;font-size:.9rem}
+.track{height:16px;background:var(--bd);border-radius:8px;overflow:hidden}.fill{height:100%;background:var(--ac)}.fill.b{background:#d98a2b}
+details{margin:8px 0}summary{cursor:pointer;color:var(--ac)}
+.ct{font-size:.8rem}.ct td{padding:3px 5px}
+@media (max-width:520px){main{padding:10px}}
+</style>
+</head>
+<body>
+<main>
+<h1>🧬 염기 하나의 비밀: 데이터로 찾기</h1>
+<div class="mu">염기 하나가 바뀌면 단백질은 얼마나 달라질까? 직접 만든 데이터로 답을 찾아봅시다.</div>
+<div class="nav" id="nav"></div>
+<div id="view"></div>
+</main>
+<script>
+const AA={F:"Phe",L:"Leu",S:"Ser",Y:"Tyr","*":"종결",C:"Cys",W:"Trp",P:"Pro",H:"His",Q:"Gln",R:"Arg",I:"Ile",M:"Met",T:"Thr",N:"Asn",K:"Lys",V:"Val",A:"Ala",D:"Asp",E:"Glu",G:"Gly"};
+const B="UCAG",TB="FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG";
+const codonAA=c=>TB[B.indexOf(c[0])*16+B.indexOf(c[1])*4+B.indexOf(c[2])];
+const KO={F:"페닐알라닌",L:"류신",S:"세린",Y:"타이로신",C:"시스테인",W:"트립토판",P:"프롤린",H:"히스티딘",Q:"글루타민",R:"아르지닌",I:"아이소류신",M:"메싸이오닌<br>(개시 코돈)",T:"트레오닌",N:"아스파라진",K:"라이신",V:"발린",A:"알라닌",D:"아스파트산",E:"글루탐산",G:"글라이신","*":"종결 코돈"};
+function CT(){let h='<details class="ctd"><summary>📖 코돈표 보기 (눌러서 펼치기)</summary><div class="scroll"><table class="ct"><tr><th class="e" rowspan="2">첫째<br>염기</th><th colspan="4">두 번째 염기</th><th class="e" rowspan="2">셋째<br>염기</th></tr><tr>'+[...B].map(x=>'<th>'+x+'</th>').join('')+'</tr>';[...B].forEach(f=>{h+='<tr><th class="e">'+f+'</th>';[...B].forEach(s=>{let gs=[];[...B].forEach(t=>{const a=codonAA(f+s+t),l=gs[gs.length-1];if(l&&l.a===a)l.c.push(f+s+t);else gs.push({a:a,c:[f+s+t]})});h+='<td>'+gs.map(g=>'<div class="g"><span class="cdn">'+g.c.join('<br>')+'</span><span class="'+(g.a==='*'?'stop':g.a==='M'?'start':'')+'">'+KO[g.a]+'</span></div>').join('')+'</td>'});h+='<th class="e">'+[...B].join('<br>')+'</th></tr>'});return h+'</table></div><p class="mu">코돈은 mRNA 기준입니다. 첫 번째 염기(왼쪽) → 두 번째 염기(위) → 세 번째 염기(오른쪽) 순서로 찾습니다.</p></details>'}
+const NORMAL="AUGGUGCACCUGACUCCUGAGGAGUAA";
+const GROUPS=[
+ {n:1,name:"치환 A",op:s=>s.slice(0,19)+"U"+s.slice(20),act:40},
+ {n:2,name:"치환 B",op:s=>s.slice(0,8)+"A"+s.slice(9),act:80},
+ {n:3,name:"치환 C",op:s=>s.slice(0,23)+"U"+s.slice(24),act:100},
+ {n:4,name:"치환 D",op:s=>s.slice(0,18)+"U"+s.slice(19),act:0},
+ {n:5,name:"결실",op:s=>s.slice(0,12)+s.slice(13),act:5},
+ {n:6,name:"삽입",op:s=>s.slice(0,12)+"A"+s.slice(12),act:3}
+];
+const comp={A:"T",U:"A",G:"C",C:"G"};
+const toDNA=m=>[...m].map(c=>comp[c]).join("");
+const translate=m=>{const o=[];for(let i=0;i+3<=m.length;i+=3){const a=codonAA(m.slice(i,i+3));if(a==="*")break;o.push(a)}return o};
+const stat=(g)=>{const m=g.op(NORMAL),p=translate(m),n=translate(NORMAL);let d=0;for(let i=0;i<Math.max(p.length,n.length);i++)if(p[i]!==n[i])d++;return{mrna:m,prot:p,changed:d,len:p.length}};
+GROUPS.forEach(g=>{g.s=stat(g);g.dna=toDNA(g.s.mrna)});
+const TEACHER={n:0,name:"치환 예시",op:s=>s.slice(0,18)+"A"+s.slice(19),act:70};TEACHER.s=stat(TEACHER);TEACHER.dna=toDNA(TEACHER.s.mrna);
+const TYPES=["정상과 같음","바뀜","끼어듦","빠짐"];
+let step=0,me=null,mrnaOK=false,done={},results={};
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STEPS=["① 문제 파악","② 자료 탐색","③ 자료 모으기","④ 규칙 발견·일반화","⑤ 함께 보기"];
+function nav(){$("nav").innerHTML=STEPS.map((s,i)=>`<button class="${i===step?"on":""}" onclick="go(${i})">${s}</button>`).join("")}
+function go(i){step=i;render()}
+function ctable(){let h='<table class="ct"><tr><th></th>'+[...B].map(c=>`<th>${c}</th>`).join("")+"</tr>";for(let a=0;a<4;a++)for(let c=0;c<4;c++){h+="<tr>"+(c===0?`<th rowspan="4">${B[a]}</th>`:"")+[0,1,2,3].map(t=>{const cd=B[a]+B[t]+B[c]; return `<td>${cd} ${AA[codonAA(cd)]}</td>`}).join("")+"</tr>"}return h+"</table>"}
+function render(){nav();const v=$("view");
+if(step===0)v.innerHTML=`<div class="card"><h2>실제 사례: 낫 모양 적혈구 빈혈증</h2>
+<p>헤모글로빈 β 사슬을 만드는 <i>HBB</i> 유전자에서 염기 하나(A→T)가 바뀌면 6번째 아미노산이 글루탐산에서 발린으로 바뀌고, 적혈구가 낫 모양으로 휘어 산소를 나르기 어려워집니다. 같은 유전자의 다른 변이는 베타 지중해빈혈처럼 전혀 다른 증상을 일으키기도 합니다.</p>
+<svg viewBox="0 0 560 190" style="width:100%;max-width:520px;display:block;margin:8px auto" role="img" aria-label="정상 적혈구와 낫 모양 적혈구 모식도"><defs><g id="nrm"><circle r="27" fill="#d9534f"/><circle r="12" fill="#b8403d" opacity=".6"/></g><path id="sk" d="M0,-34 C30,-20 30,20 0,34 C14,14 14,-14 0,-34 Z" fill="#c23a3a"/></defs><g transform="translate(48,62)"><use href="#nrm"/></g><g transform="translate(120,48)"><use href="#nrm"/></g><g transform="translate(86,124)"><use href="#nrm"/></g><g transform="translate(160,112)"><use href="#nrm"/></g><g transform="translate(222,66)"><use href="#nrm"/></g><g transform="translate(326,62) rotate(20)"><use href="#sk"/></g><g transform="translate(392,52) rotate(-35)"><use href="#sk"/></g><g transform="translate(358,124) rotate(70)"><use href="#sk"/></g><g transform="translate(440,116) rotate(5)"><use href="#sk"/></g><g transform="translate(500,62) rotate(-55)"><use href="#sk"/></g><line x1="280" y1="14" x2="280" y2="168" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/><text x="135" y="182" text-anchor="middle" font-size="14" style="fill:var(--tx)">정상 적혈구</text><text x="418" y="182" text-anchor="middle" font-size="14" style="fill:var(--tx)">낫 모양 적혈구</text></svg>
+<p style="background:var(--ac2);padding:9px 12px;border-radius:8px"><b>🤔 왜 이런 일까지 일어날까?</b> 염기 하나가 바뀌었을 뿐인데, 어떻게 적혈구의 모양이 변하고 혈관이 막히는 일까지 생길까요? 이 의문의 답을 오늘 데이터로 찾아봅시다.</p><p class="mu">이 활동의 정상 서열은 <i>HBB</i> 유전자 앞부분을 짧게 가져온 것이고, 모둠별 변이는 교육용으로 만든 가상 서열입니다.</p>
+<p><b>탐구 질문:</b> DNA 염기 하나가 바뀌면 전사와 번역을 거쳐 단백질이 어떻게 달라질까? 염기 서열의 변화의 <u>종류</u>에 따라 어떤 결과가 나타날까?</p>
+<p class="mu">모둠마다 다른 서열을 전사·번역하고, 모든 모둠의 데이터에서 변이와 단백질 기능 사이의 규칙을 직접 찾아냅니다.</p><p><b>생각해봅시다.</b> 염기 하나가 바뀌면 전사-번역 과정에서 어떤 일이 일어날까요?</p><textarea id="pred" oninput="pred=this.value" placeholder="내 예상을 적어 보세요">${esc(pred)}</textarea>
+<button class="p" onclick="go(1)">시작하기</button></div>`;
+if(step===1){v.innerHTML=`<div class="card"><h2>우리 모둠 고르기</h2><div class="gbtn">${[TEACHER,...GROUPS].map(g=>`<button class="${me&&me.n===g.n?"p":"s"}" onclick="pick(${g.n})">${g.n===0?"선생님 예시":g.n+"모둠"}</button>`).join("")}</div></div><div id="work"></div>`;if(me)work()}
+if(step===2)tablev();
+if(step===3)analyze();if(step===4)boardv();}
+let stage=0,pred="";
+const NEWP=(()=>{const m=NORMAL.slice(0,14)+"C"+NORMAL.slice(15),p=translate(m),n=translate(NORMAL);let d=0;for(let i=0;i<Math.max(p.length,n.length);i++)if(p[i]!==n[i])d++;return{m,dna:toDNA(m),prot:p,changed:d}})();
+function checkNew(){const v=$("np").value;$("npr").innerHTML=`예측: ${v}<br>번역 결과: <span class="mono">${NEWP.prot.map(x=>AA[x]).join("-")}</span> — 정상과 바뀐 아미노산 <b>${NEWP.changed}개</b>. 내 규칙으로 설명이 되나요? 안 되면 위 규칙을 고쳐 써 보세요.`}
+function pick(n){me=n===0?TEACHER:GROUPS[n-1];stage=0;render()}
+const MR=k=>k==="N"?NORMAL:me.s.mrna;
+const SN=["① 정상 mRNA","② 정상 아미노산","③ 우리 모둠 mRNA","④ 우리 모둠 아미노산","⑤ 비교"];
+const nxt=()=>`<button class="p" onclick="stage++;work()">다음 →</button>`;
+const cdn=m=>{const cs=[];for(let i=0;i+3<=m.length;i+=3)cs.push(m.slice(i,i+3));return cs};
+function work(){const k=stage<2?"N":"M",who=stage<2?"정상":"우리 모둠",tf=me.n===0&&stage<4?`<button class="s" onclick="teacherFill()">시연용 정답 채우기</button>`:"";
+let h=`<div class="mu" style="margin:6px 0">${SN.map((x,i)=>i===stage?`<b>${x}</b>`:x).join(" → ")}</div>`;
+if(stage===0||stage===2){h+=`<div class="card"><h2>${who} DNA → mRNA (전사)</h2><div class="mu">${who} 주형 가닥</div><div class="mono"><b>${k==="N"?toDNA(NORMAL):me.dna}</b></div>
+<p class="mu">주형 가닥과 상보적인 mRNA를 써 보세요. (A→U, T→A, G→C, C→G)</p>
+<input class="seq" id="mr" placeholder="mRNA 서열 입력" autocomplete="off"><div class="msg" id="m1"></div><button class="p" onclick="chk1()">확인</button> ${tf}<div id="nx" style="margin-top:8px"></div></div>`}
+else if(stage===1||stage===3){const cs=cdn(MR(k)),opts='<option value="">?</option>'+Object.keys(AA).map(x=>`<option value="${x}">${AA[x]}</option>`).join("");
+h+=`<div class="card"><h2>${who} mRNA → 아미노산 (번역)</h2><div class="mu">전사한 mRNA</div><div class="mono"><b>${MR(k)}</b></div><p class="mu">mRNA를 3개씩 끊어 코돈으로 나눈 뒤, 코돈표에서 각 코돈의 아미노산을 찾아 보세요.</p>${CT()}<div class="codons">${cs.map((c,i)=>`<div class="cd"><b>${c}</b><select id="a${i}">${opts}</select></div>`).join("")}</div>
+<p class="mu">종결 코돈을 만나면 번역이 멈춥니다.</p><div class="msg" id="m2"></div><button class="p" onclick="chk2(${cs.length})">확인</button> ${tf}<div id="nx" style="margin-top:8px"></div></div>`}
+else{h+=`<div class="card"><h2>정상과 비교하기</h2>
+<p class="mu">DNA 주형 가닥 비교</p><div class="mono">정상 ${toDNA(NORMAL).match(/.{1,3}/g).join(" ")}</div><div class="mono"><b>우리 ${me.dna.match(/.{1,3}/g).join(" ")}</b></div>
+<p>정상 단백질: <span class="mono">${translate(NORMAL).map(x=>AA[x]).join("-")}</span></p>
+<p>우리 단백질: <span class="mono">${me.s.prot.map(x=>AA[x]).join("-")||"(없음)"}</span></p>
+<p>정상 DNA와 한 글자씩 비교하면 우리 모둥 DNA에서 염기에 어떤 일이 생겼나요? <select id="ty">${TYPES.map(t=>`<option>${t}</option>`).join("")}</select></p>
+<div class="msg" id="m3"></div><button class="p" onclick="chk3()">결과 제출</button></div>`}
+$("work").innerHTML=h}
+function chk1(){const k=stage<2?"N":"M",v=$("mr").value.trim().toUpperCase().replace(/\s/g,"");if(v===MR(k)){$("m1").innerHTML='<span class="ok">✔ 맞아요!</span>';$("nx").innerHTML=nxt()}else{$("m1").innerHTML='<span class="bad">✘ 다시 확인해 보세요. 상보 염기쌍을 한 글자씩 확인해 보세요.</span>'}}
+function chk2(n){const m=MR(stage<2?"N":"M");let bad=0,stop=false;for(let i=0;i<n;i++){const a=codonAA(m.slice(i*3,i*3+3)),sel=$("a"+i).value;if(stop)continue;if(sel!==a)bad++;if(a==="*")stop=true}
+if(bad){$("m2").innerHTML=`<span class="bad">✘ ${bad}곳이 달라요. 코돈표에서 다시 찾아 보세요.</span>`}else{$("m2").innerHTML='<span class="ok">✔ 번역 성공!</span>';$("nx").innerHTML=nxt()}}
+function teacherFill(){const m=MR(stage<2?"N":"M");if(stage%2===0){$("mr").value=m;chk1()}else{let stop=false;cdn(m).forEach((c,i)=>{const e=$("a"+i);if(!e||stop)return;e.value=codonAA(c);if(codonAA(c)==="*")stop=true});chk2(cdn(m).length)}}
+function chk3(){const t=$("ty").value,want=me.name.startsWith("치환")?TYPES[1]:me.name==="삽입"?TYPES[2]:TYPES[3];
+if(t!==want){$("m3").innerHTML='<span class="bad">✘ 정상 DNA와 한 글자씩 비교해 보세요. 길이가 달라졌나요?</span>';return}
+if(me.n===0){const r0={n:0,type:t,changed:me.s.changed,len:me.s.len};results[0]=r0;saveDB(r0);$("m3").innerHTML='<span class="ok">✔ 예시 데이터가 표에 기록되었습니다.</span> <button class="p" onclick="go(2)">데이터 표 보기</button>';return}
+const r={n:me.n,type:t,changed:me.s.changed,len:me.s.len};results[me.n]=r;saveDB(r);$("m3").innerHTML='<span class="ok">✔ 데이터가 기록되었습니다.</span> <button class="p" onclick="go(2)">공동 데이터 표 보기</button>'}
+function tablev(){$("view").innerHTML=`<div class="card"><h2>모든 모둠의 데이터</h2><div class="scroll"><table><tr><th>모둠</th><th>변화 유형</th><th>바뀐 아미노산 수</th><th>단백질 길이(아미노산)</th></tr>${[TEACHER,...GROUPS].map(g=>{const r=results[g.n];return `<tr class="${me&&me.n===g.n?"me":""}"><td>${g.n===0?"선생님 예시":g.n}</td>${r?`<td>${esc(r.type)}</td><td>${r.changed}</td><td>${r.len}</td>`:'<td colspan="3" class="mu">아직 입력 전</td>'}</tr>`}).join("")}</table></div>
+<p class="mu" id="dbs">모둠이 결과를 말하면 교사가 아래에서 모둠을 골라 추가합니다. (이 화면은 이 기기에만 저장됩니다)</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0"><select id="addg">${[TEACHER,...GROUPS].map(g=>`<option value="${g.n}">${g.n===0?"선생님 예시":g.n+"모둠"}</option>`).join("")}</select><button class="s" onclick="addGroup()">이 모둠 결과 추가</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="s" onclick="fillAll()">시연용: 전체 모둠 결과 채우기</button><button class="s" onclick="resetData()">데이터 초기화</button><button class="p" onclick="go(3)">해석하러 가기</button></div></div>
+<div class="card"><h2>생각해볼까요?</h2><p>모든 모둠에서 아미노산이 최소 1개는 바뀌었어요. 그런데 같은 수의 변화끼리도 결과가 같을까요? 단백질 길이가 짧아진 모둠은 어디인가요?</p></div>`}
+function resetData(){results={};persist();tablev()}
+function fillAll(){[TEACHER,...GROUPS].forEach(g=>{const t=g.name.startsWith("치환")?TYPES[1]:g.name==="삽입"?TYPES[2]:TYPES[3];results[g.n]={n:g.n,type:t,changed:g.s.changed,len:g.s.len}});persist();tablev()}
+const bc=g=>{const m=g.s.mrna;if(m.length!==NORMAL.length)return Math.abs(m.length-NORMAL.length);let d=0;for(let i=0;i<m.length;i++)if(m[i]!==NORMAL[i])d++;return d};
+function analyze(){const rs=[TEACHER,...GROUPS].filter(g=>results[g.n]);
+const bars=rs.map(g=>`<div class="row"><span>${g.n===0?"예시":g.n+"모둠"}</span><div><div class="track"><div class="fill b" style="width:${Math.min(100,results[g.n].changed*20)}%"></div></div><div class="track" style="margin-top:3px"><div class="fill" style="width:${g.act}%"></div></div><div class="mu" style="font-size:.8rem"><b style="color:var(--tx)">${esc(results[g.n].type||"")}</b> · 염기 ${bc(g)}개 변화 · 아미노산 ${results[g.n].changed}개 바뀜</div></div><span>${g.act}%</span></div>`).join("");
+$("view").innerHTML=`<div class="card"><h2>서열 변화와 단백질 기능 (가상 측정 자료)</h2>
+${rs.length?`<div class="bars">${bars}</div><div class="mu"><span style="color:#d98a2b">■</span> 바뀐 아미노산 수(길이 환산) &nbsp; <span style="color:var(--ac)">■</span> 상대 활성(%)</div>`:'<p class="mu">③에서 먼저 모둠 데이터를 모아 주세요.</p>'}
+<p class="mu">처음 내 예상: <b>${esc(pred)||"(쓰지 않음)"}</b></p>
+<p><b>발견해 봅시다.</b> ① 아미노산이 1개씩 바뀐 곳(예시, 1~3모둠)끼리 활성을 비교해 보세요. 같은가요, 다른가요? ② 활성이 거의 0인 모둠(4~6모둠)에는 어떤 공통점이 있나요?</p><p><b>📝 발견한 내용은 학습지에 정리해 보세요.</b></p></div>
+<div class="card"><h2>우리가 발견한 규칙 정리하기</h2>
+<textarea id="c1" placeholder="내가 발견한 규칙 (한 문장)"></textarea><textarea id="c2" placeholder="그렇게 생각한 근거 (어느 모둠의 어떤 데이터?)"></textarea><textarea id="c3" placeholder="왜 그런 규칙이 생길까? (전사·번역 과정에서 찾은 이유)"></textarea>${me?"":`<p class="mu">우리 모둠: <select id="gsel">${GROUPS.map(g=>`<option value="${g.n}">${g.n}모둠</option>`).join("")}</select></p>`}<p class="mu">학습지에 정리한 뒤, 우리 모둠의 대표 의견을 올려 보세요.</p><button class="p" onclick="postBoard()">우리 모둠 의견 올리고 함께 보기</button><div class="msg" id="pbm"></div></div>
+<div class="card"><h2>도전: 새 환자에게 규칙 적용하기 <span class="mu">(시간이 남으면)</span></h2>
+<p class="mu">새 환자의 주형 가닥입니다. 정상과 비교해 어떤 일이 일어날지 내 규칙으로 예측해 보세요.</p>
+<div class="mono">정상 ${toDNA(NORMAL)}</div><div class="mono"><b>새 환자 ${NEWP.dna}</b></div>
+<p>예측: <select id="np"><option>기능이 거의 그대로일 것이다</option><option>기능이 일부 줄어들 것이다</option><option>기능을 거의 잃을 것이다</option></select> <button class="s" onclick="checkNew()">전사·번역으로 확인</button></p><div class="msg" id="npr"></div></div>`}
+
+let dbc=null,dbb=null,board={};
+function boardv(){const ids=Object.keys(board).map(Number).sort((a,b)=>a-b);
+$("view").innerHTML=`<div class="card"><h2>모둠별 발견 규칙 모아 보기</h2><p class="mu">다른 모둠의 규칙과 근거를 읽고, 우리 모둠과 같은 점·다른 점을 찾아보세요.</p>${ids.length?ids.map(n=>`<div class="card" style="margin:8px 0"><b>${n===0?"선생님 예시":n+"모둠"}</b><p><b>규칙</b> ${esc(board[n].rule)||"-"}</p><p class="mu"><b>근거</b> ${esc(board[n].ev)||"-"}</p><p class="mu"><b>이유</b> ${esc(board[n].why)||"-"}</p></div>`).join(""):'<p class="mu">아직 올라온 의견이 없어요.</p>'}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="s" onclick="go(3)">← 규칙 쓰러 가기</button><button class="s" onclick="fillDemoBoard()">시연용: 예시 의견 보기</button><button class="s" onclick="resetBoard()">의견 초기화</button></div></div>`}
+async function postBoard(){const n=me?me.n:+($("gsel")||{value:1}).value;const d={n:n,rule:$("c1").value.slice(0,300),ev:$("c2").value.slice(0,300),why:$("c3").value.slice(0,300)};
+if(!d.rule.trim()){$("pbm").innerHTML='<span class="bad">규칙을 한 문장 이상 써 주세요.</span>';return}
+board[n]=d;persist();go(4)}
+function fillDemoBoard(){const D={1:{rule:"염기가 1개 바뀌어 아미노산이 1개만 바뀌어도, 모둠마다 활성이 달랐다.",ev:"1모둠 40%, 2모둠 80%, 3모둠 100%로 모두 아미노산 1개 변화인데 활성이 다르다.",why:"바뀐 아미노산의 성질이 얼마나 다른지에 따라 단백질에 주는 영향이 달라지기 때문이다."},4:{rule:"염기가 1개만 바뀌어도 종결 코돈이 생기면 단백질이 짧아져 기능을 잃는다.",ev:"4모둠은 염기 1개 변화인데 번역이 6개에서 멈췄고 활성이 0%였다.",why:"UAG가 종결 코돈이라 그 뒤의 아미노산이 만들어지지 않기 때문이다."},5:{rule:"염기가 1개 빠지거나 끼면 뒤쪽 아미노산이 줄줄이 바뀌어 활성이 거의 없어진다.",ev:"5모둠과 6모둠은 염기 1개 변화인데 아미노산 4개가 달라졌고 활성이 5%와 3%였다.",why:"3개씩 읽는 틀이 한 칸씩 밀리는 틀 이동이 일어나기 때문이다."}};Object.keys(D).forEach(k=>{if(!board[k])board[k]=Object.assign({n:+k},D[k])});boardv()}
+function resetBoard(){board={};persist();boardv()}
+function persist(){try{localStorage.setItem("pl_res",JSON.stringify(results));localStorage.setItem("pl_board",JSON.stringify(board))}catch(e){}}
+try{const a=JSON.parse(localStorage.getItem("pl_res")||"{}");const b=JSON.parse(localStorage.getItem("pl_board")||"{}");Object.assign(results,a);Object.assign(board,b)}catch(e){}
+function addGroup(){const n=+$("addg").value;const g=[TEACHER,...GROUPS].find(x=>x.n===n);const t=g.name.startsWith("치환")?TYPES[1]:g.name==="삽입"?TYPES[2]:TYPES[3];results[n]={n:n,type:t,changed:g.s.changed,len:g.s.len};persist();tablev()}
+function saveDB(r){persist()}
+render();
+</script>
+</body>
+</html>
