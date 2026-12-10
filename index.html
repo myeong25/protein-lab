@@ -56,11 +56,11 @@ function CT(){let h='<details class="ctd"><summary>📖 코돈표 보기 (눌러
 const NORMAL="AUGGUGCACCUGACUCCUGAGGAGUAA";
 const GROUPS=[
  {n:1,name:"치환 A",op:s=>s.slice(0,19)+"U"+s.slice(20),act:40},
- {n:2,name:"치환 B",op:s=>s.slice(0,8)+"A"+s.slice(9),act:80},
- {n:3,name:"치환 C",op:s=>s.slice(0,23)+"U"+s.slice(24),act:100},
- {n:4,name:"치환 D",op:s=>s.slice(0,18)+"U"+s.slice(19),act:0},
- {n:5,name:"결실",op:s=>s.slice(0,12)+s.slice(13),act:5},
- {n:6,name:"삽입",op:s=>s.slice(0,12)+"A"+s.slice(12),act:3}
+ {n:2,name:"치환 B",op:s=>s.slice(0,18)+"U"+s.slice(19),act:0},
+ {n:3,name:"결실 A",op:s=>s.slice(0,12)+s.slice(13),act:5},
+ {n:4,name:"결실 B",op:s=>s.slice(0,19)+s.slice(20),act:30},
+ {n:5,name:"삽입 A",op:s=>s.slice(0,12)+"A"+s.slice(12),act:3},
+ {n:6,name:"삽입 B",op:s=>s.slice(0,21)+"C"+s.slice(21),act:20}
 ];
 const comp={A:"T",U:"A",G:"C",C:"G"};
 const toDNA=m=>[...m].map(c=>comp[c]).join("");
@@ -114,15 +114,15 @@ function chk1(){const k=stage<2?"N":"M",v=$("mr").value.trim().toUpperCase().rep
 function chk2(n){const m=MR(stage<2?"N":"M");let bad=0,stop=false;for(let i=0;i<n;i++){const a=codonAA(m.slice(i*3,i*3+3)),sel=$("a"+i).value;if(stop)continue;if(sel!==a)bad++;if(a==="*")stop=true}
 if(bad){$("m2").innerHTML=`<span class="bad">✘ ${bad}곳이 달라요. 코돈표에서 다시 찾아 보세요.</span>`}else{$("m2").innerHTML='<span class="ok">✔ 번역 성공!</span>';$("nx").innerHTML=nxt()}}
 function teacherFill(){const m=MR(stage<2?"N":"M");if(stage%2===0){$("mr").value=m;chk1()}else{let stop=false;cdn(m).forEach((c,i)=>{const e=$("a"+i);if(!e||stop)return;e.value=codonAA(c);if(codonAA(c)==="*")stop=true});chk2(cdn(m).length)}}
-function chk3(){const t=$("ty").value,want=me.name.startsWith("치환")?TYPES[1]:me.name==="삽입"?TYPES[2]:TYPES[3];
+function chk3(){const t=$("ty").value,want=me.name.startsWith("치환")?TYPES[1]:me.name.startsWith("삽입")?TYPES[2]:TYPES[3];
 if(t!==want){$("m3").innerHTML='<span class="bad">✘ 정상 mRNA와 한 글자씩 비교해 보세요. 길이가 달라졌나요?</span>';return}
 if(me.n===0){const r0={n:0,type:t,changed:me.s.changed,len:me.s.len};results[0]=r0;saveDB(r0);$("m3").innerHTML='<span class="ok">✔ 예시 데이터가 표에 기록되었습니다.</span> <button class="p" onclick="go(2)">데이터 표 보기</button>';return}
 const r={n:me.n,type:t,changed:me.s.changed,len:me.s.len};results[me.n]=r;saveDB(r);$("m3").innerHTML='<span class="ok">✔ 데이터가 기록되었습니다.</span> <button class="p" onclick="go(2)">공동 데이터 표 보기</button>'}
 function tablev(){$("view").innerHTML=`<div class="card"><h2>모든 모둠의 데이터</h2><div class="scroll"><table><tr><th>모둠</th><th>변화 유형</th><th>바뀐 아미노산 수</th><th>단백질 길이(아미노산)</th></tr><tr style="font-weight:700"><td>정상</td><td>정상</td><td>0</td><td>${translate(NORMAL).length}</td></tr>${[TEACHER,...GROUPS].map(g=>{const r=results[g.n];return `<tr class="${me&&me.n===g.n?"me":""}"><td>${g.n===0?"선생님 예시":g.n}</td>${r?`<td>${esc(r.type)}</td><td>${r.changed}</td><td>${r.len}</td>`:'<td colspan="3" class="mu">아직 입력 전</td>'}</tr>`}).join("")}</table></div>
 <p class="mu" id="dbs">모둠이 결과를 말하면 교사가 아래에서 모둠을 골라 추가합니다. (이 화면은 이 기기에만 저장됩니다)</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0"><select id="addg">${[TEACHER,...GROUPS].map(g=>`<option value="${g.n}">${g.n===0?"선생님 예시":g.n+"모둠"}</option>`).join("")}</select><button class="s" onclick="addGroup()">이 모둠 결과 추가</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="s" onclick="fillAll()">시연용: 전체 모둠 결과 채우기</button><button class="s" onclick="resetData()">데이터 초기화</button><button class="p" onclick="go(3)">해석하러 가기</button></div></div>
-<div class="card"><h2>생각해볼까요?</h2><p>모든 모둠에서 아미노산이 최소 1개는 바뀌었어요. 그런데 같은 수의 변화끼리도 결과가 같을까요? 단백질 길이가 짧아진 모둠은 어디인가요?</p></div>`}
+<div class="card"><h2>생각해볼까요?</h2><p>모든 모둠에서 아미노산이 최소 1개는 바뀌었어요. 그런데 같은 수의 변화끼리도 결과가 같을까요? 단백질 길이가 달라진 모둠은 어디인가요?</p></div>`}
 function resetData(){results={};persist();tablev()}
-function fillAll(){[TEACHER,...GROUPS].forEach(g=>{const t=g.name.startsWith("치환")?TYPES[1]:g.name==="삽입"?TYPES[2]:TYPES[3];results[g.n]={n:g.n,type:t,changed:g.s.changed,len:g.s.len}});persist();tablev()}
+function fillAll(){[TEACHER,...GROUPS].forEach(g=>{const t=g.name.startsWith("치환")?TYPES[1]:g.name.startsWith("삽입")?TYPES[2]:TYPES[3];results[g.n]={n:g.n,type:t,changed:g.s.changed,len:g.s.len}});persist();tablev()}
 const bc=g=>{const m=g.s.mrna;if(m.length!==NORMAL.length)return Math.abs(m.length-NORMAL.length);let d=0;for(let i=0;i<m.length;i++)if(m[i]!==NORMAL[i])d++;return d};
 function analyze(){const rs=[TEACHER,...GROUPS].filter(g=>results[g.n]);
 const nbar=`<div class="row"><span>정상</span><div><div class="track"><div class="fill b" style="width:0%"></div></div><div class="track" style="margin-top:3px"><div class="fill" style="width:100%"></div></div><div class="mu" style="font-size:.8rem"><b style="color:var(--tx)">정상</b> · 염기 0개 변화 · 아미노산 0개 바뀜</div></div><span>100%</span></div>`;
@@ -130,7 +130,7 @@ const bars=nbar+rs.map(g=>`<div class="row"><span>${g.n===0?"예시":g.n+"모둠
 $("view").innerHTML=`<div class="card"><h2>서열 변화와 단백질 기능 (가상 측정 자료)</h2>
 ${rs.length?`<div class="bars">${bars}</div><div class="mu"><span style="color:#d98a2b">■</span> 바뀐 아미노산 수(길이 환산) &nbsp; <span style="color:var(--ac)">■</span> 상대 활성(%)</div>`:'<p class="mu">③에서 먼저 모둠 데이터를 모아 주세요.</p>'}
 <p class="mu">처음 내 예상: <b>${esc(pred)||"(쓰지 않음)"}</b></p>
-<p><b>발견해 봅시다.</b> ① 아미노산이 1개씩 바뀐 곳(예시, 1~3모둠)끼리 활성을 비교해 보세요. 같은가요, 다른가요? ② 활성이 거의 0인 모둠(4~6모둠)에는 어떤 공통점이 있나요?</p><p><b>📝 발견한 내용은 학습지에 정리해 보세요.</b></p></div>
+<p><b>발견해 봅시다.</b> ① 아미노산이 1개만 바뀐 곳(예시, 1모둠)끼리 활성을 비교해 보세요. 같은가요, 다른가요? ② 활성이 크게 떨어진 모둠(2~6모둠)에는 어떤 공통점이 있나요?</p><p><b>📝 발견한 내용은 학습지에 정리해 보세요.</b></p></div>
 <div class="card"><h2>우리가 발견한 규칙 정리하기</h2>
 <textarea id="c1" placeholder="내가 발견한 규칙 (한 문장)"></textarea><textarea id="c2" placeholder="그렇게 생각한 근거 (어느 모둠의 어떤 데이터?)"></textarea><textarea id="c3" placeholder="왜 그런 규칙이 생길까? (전사·번역 과정에서 찾은 이유)"></textarea>${me?"":`<p class="mu">우리 모둠: <select id="gsel">${GROUPS.map(g=>`<option value="${g.n}">${g.n}모둠</option>`).join("")}</select></p>`}<p class="mu">학습지에 정리한 뒤, 우리 모둠의 대표 의견을 올려 보세요.</p><button class="p" onclick="postBoard()">우리 모둠 의견 올리고 함께 보기</button><div class="msg" id="pbm"></div></div>
 <div class="card"><h2>도전: 새 환자에게 규칙 적용하기 <span class="mu">(시간이 남으면)</span></h2>
@@ -144,11 +144,11 @@ $("view").innerHTML=`<div class="card"><h2>모둠별 발견 규칙 모아 보기
 async function postBoard(){const n=me?me.n:+($("gsel")||{value:1}).value;const d={n:n,rule:$("c1").value.slice(0,300),ev:$("c2").value.slice(0,300),why:$("c3").value.slice(0,300)};
 if(!d.rule.trim()){$("pbm").innerHTML='<span class="bad">규칙을 한 문장 이상 써 주세요.</span>';return}
 board[n]=d;persist();go(4)}
-function fillDemoBoard(){const D={1:{rule:"염기가 1개 바뀌어 아미노산이 1개만 바뀌어도, 모둠마다 활성이 달랐다.",ev:"1모둠 40%, 2모둠 80%, 3모둠 100%로 모두 아미노산 1개 변화인데 활성이 다르다.",why:"바뀐 아미노산의 성질이 얼마나 다른지에 따라 단백질에 주는 영향이 달라지기 때문이다."},4:{rule:"염기가 1개만 바뀌어도 종결 코돈이 생기면 단백질이 짧아져 기능을 잃는다.",ev:"4모둠은 염기 1개 변화인데 번역이 6개에서 멈췄고 활성이 0%였다.",why:"UAG가 종결 코돈이라 그 뒤의 아미노산이 만들어지지 않기 때문이다."},5:{rule:"염기가 1개 빠지거나 끼면 뒤쪽 아미노산이 줄줄이 바뀌어 활성이 거의 없어진다.",ev:"5모둠과 6모둠은 염기 1개 변화인데 아미노산 4개가 달라졌고 활성이 5%와 3%였다.",why:"3개씩 읽는 틀이 한 칸씩 밀리는 틀 이동이 일어나기 때문이다."}};Object.keys(D).forEach(k=>{if(!board[k])board[k]=Object.assign({n:+k},D[k])});boardv()}
+function fillDemoBoard(){const D={1:{rule:"염기가 1개 바뀌어 아미노산이 1개만 바뀌어도, 모둠마다 활성이 달랐다.",ev:"예시 70%, 1모둠 40%로 모두 아미노산 1개 변화인데 활성이 다르다.",why:"바뀐 아미노산의 성질이 얼마나 다른지에 따라 단백질에 주는 영향이 달라지기 때문이다."},2:{rule:"염기가 1개만 바뀌어도 종결 코돈이 생기면 단백질이 짧아져 기능을 잃는다.",ev:"2모둠은 염기 1개 변화인데 번역이 6개에서 멈췄고 활성이 0%였다.",why:"UAG가 종결 코돈이라 그 뒤의 아미노산이 만들어지지 않기 때문이다."},3:{rule:"염기가 1개 빠지거나 끼면 3개씩 읽는 틀이 밀려 뒤쪽 아미노산이 달라지고 활성이 크게 떨어진다.",ev:"3~6모둠은 염기 1개가 빠지거나 끼었는데 아미노산이 2~4개 달라졌고 활성이 3~30%였다.",why:"읽는 틀이 한 칸씩 밀리는 틀 이동이 일어나기 때문이다."}};Object.keys(D).forEach(k=>{if(!board[k])board[k]=Object.assign({n:+k},D[k])});boardv()}
 function resetBoard(){board={};persist();boardv()}
 function persist(){try{sessionStorage.setItem("pl_res",JSON.stringify(results));sessionStorage.setItem("pl_board",JSON.stringify(board))}catch(e){}}
 try{const a=JSON.parse(sessionStorage.getItem("pl_res")||"{}");const b=JSON.parse(sessionStorage.getItem("pl_board")||"{}");Object.assign(results,a);Object.assign(board,b)}catch(e){}
-function addGroup(){const n=+$("addg").value;const g=[TEACHER,...GROUPS].find(x=>x.n===n);const t=g.name.startsWith("치환")?TYPES[1]:g.name==="삽입"?TYPES[2]:TYPES[3];results[n]={n:n,type:t,changed:g.s.changed,len:g.s.len};persist();tablev()}
+function addGroup(){const n=+$("addg").value;const g=[TEACHER,...GROUPS].find(x=>x.n===n);const t=g.name.startsWith("치환")?TYPES[1]:g.name.startsWith("삽입")?TYPES[2]:TYPES[3];results[n]={n:n,type:t,changed:g.s.changed,len:g.s.len};persist();tablev()}
 function saveDB(r){persist()}
 render();
 </script>
