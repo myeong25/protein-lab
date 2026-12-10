@@ -69,7 +69,7 @@ const stat=(g)=>{const m=g.op(NORMAL),p=translate(m),n=translate(NORMAL);let d=0
 GROUPS.forEach(g=>{g.s=stat(g);g.dna=toDNA(g.s.mrna)});
 const TEACHER={n:0,name:"치환 예시",op:s=>s.slice(0,18)+"A"+s.slice(19),act:70};TEACHER.s=stat(TEACHER);TEACHER.dna=toDNA(TEACHER.s.mrna);
 const TYPES=["정상과 같음","바뀜","끼어듦","빠짐"];
-let ip=0,step=0,me=null,mrnaOK=false,done={},results={};
+let ip=0,step=1,me=null,mrnaOK=false,done={},results={};
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STEPS=["① 문제 파악","② 자료 탐색","③ 자료 모으기","④ 규칙 발견·일반화","⑤ 함께 보기"];
 function nav(){$("nav").innerHTML=STEPS.map((s,i)=>`<button class="${i===step?"on":""}" onclick="go(${i})">${s}</button>`).join("")}
@@ -84,7 +84,7 @@ if(step===0&&ip===0)v.innerHTML=`<div class="card"><h2>실제 사례: 낫 모양
 if(step===0&&ip===1)v.innerHTML=`<div class="card"><h2>오늘의 탐구</h2><p><b>탐구 질문:</b> DNA 염기 하나가 바뀌면 전사와 번역을 거쳐 단백질이 어떻게 달라질까? 염기 서열의 변화의 <u>종류</u>에 따라 어떤 결과가 나타날까?</p>
 <p class="mu">모둠마다 다른 서열을 전사·번역하고, 모든 모둠의 데이터에서 변이와 단백질 기능 사이의 규칙을 직접 찾아냅니다.</p><p><b>생각해봅시다.</b> 염기 하나가 바뀌면 전사-번역 과정에서 어떤 일이 일어날까요?</p><textarea id="pred" oninput="pred=this.value" placeholder="내 예상을 적어 보세요">${esc(pred)}</textarea>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="s" onclick="ip=0;render()">← 이전</button><button class="p" onclick="go(1)">시작하기</button></div></div>`;
-if(step===1){v.innerHTML=`<div class="card"><h2>우리 모둠 고르기</h2><div class="gbtn">${[TEACHER,...GROUPS].map(g=>`<button class="${me&&me.n===g.n?"p":"s"}" onclick="pick(${g.n})">${g.n===0?"선생님 예시":g.n+"모둠"}</button>`).join("")}</div></div><div id="work"></div>`;if(me)work()}
+if(step===1){v.innerHTML=`<div class="card"><h2>우리 모둠 고르기</h2><div class="gbtn">${[TEACHER,...GROUPS].map(g=>`<button class="${me&&me.n===g.n?"p":"s"}" onclick="pick(${g.n})">${g.n===0?"선생님 예시":g.n+"모둠"}</button>`).join("")}</div><p class="mu" style="margin-top:12px">이 활동의 정상 서열은 <i>HBB</i> 유전자 앞부분을 짧게 가져온 것이고, 모둠별 변이는 교육용으로 만든 가상 서열입니다.</p></div><div id="work"></div>`;if(me)work()}
 if(step===2)tablev();
 if(step===3)analyze();if(step===4)boardv();}
 let stage=0,pred="";
