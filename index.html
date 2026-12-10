@@ -93,10 +93,10 @@ function checkNew(){const v=$("np").value;$("npr").innerHTML=`예측: ${v}<br>�
 function pick(n){me=n===0?TEACHER:GROUPS[n-1];stage=n===0?0:2;render()}
 const MR=k=>k==="N"?NORMAL:me.s.mrna;
 const SN=["① 정상 mRNA","② 정상 아미노산","③ 우리 모둠 mRNA","④ 우리 모둠 아미노산","⑤ 비교"];
-const nxt=()=>me.n===0&&stage===1?`<div class="ok" style="font-weight:700">✔ 정상 서열의 전사·번역을 마쳤어요. 이제 각 모둠은 자기 모둠 서열을 풀어 봅시다.</div>`:`<button class="p" onclick="stage++;work()">다음 →</button>`;
+const nxt=()=>`<button class="p" onclick="stage=${me.n===0&&stage===1?4:stage+1};work()">다음 →</button>`;
 const cdn=m=>{const cs=[];for(let i=0;i+3<=m.length;i+=3)cs.push(m.slice(i,i+3));return cs};
 function work(){const k=stage<2?"N":"M",who=stage<2?"정상":"우리 모둠",tf=me.n===0&&stage<4?`<button class="s" onclick="teacherFill()">시연용 정답 채우기</button>`:"";
-let h=`<div class="mu" style="margin:6px 0">${SN.map((x,i)=>i===stage?`<b>${x}</b>`:x).filter((x,i)=>me.n===0?i<2:i>=2).join(" → ")}</div>`;
+let h=`<div class="mu" style="margin:6px 0">${SN.map((x,i)=>i===stage?`<b>${x}</b>`:x).filter((x,i)=>me.n===0?(i<2||i===4):i>=2).join(" → ")}</div>`;
 if(stage===0||stage===2){h+=`<div class="card"><h2>${who} DNA → mRNA (전사)</h2><div class="mu">${who} 주형 가닥</div><div class="mono"><b>${k==="N"?toDNA(NORMAL):me.dna}</b></div>
 <p class="mu">주형 가닥과 상보적인 mRNA를 써 보세요. (A→U, T→A, G→C, C→G)</p>
 <input class="seq" id="mr" placeholder="mRNA 서열 입력" autocomplete="off"><div class="msg" id="m1"></div><button class="p" onclick="chk1()">확인</button> ${tf}<div id="nx" style="margin-top:8px"></div></div>`}
